@@ -1,9 +1,10 @@
 import React from "react";
 import {render, screen, fireEvent, waitForElementToBeRemoved} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
-import ModalCustomizeMessage from "@/admin/components/ModalCustomizeMessage";
 
-jest.mock("@/admin/providers/UserProvider", () => {
+import ModalCustomizeMessage from "../admin/components/ModalCustomizeMessage";
+
+jest.mock("../admin/providers/UserProvider", () => {
     const UserContext = jest.requireActual("react").createContext({
         user: {
             tags: [
@@ -22,7 +23,7 @@ jest.mock("@/admin/providers/UserProvider", () => {
     };
 });
 
-jest.mock("@/admin/components/TextareaWithTags", () => ({
+jest.mock("../admin/components/TextareaWithTags", () => ({
     __esModule: true,
     default: props => (
         <>
@@ -36,6 +37,7 @@ jest.mock("@/admin/components/TextareaWithTags", () => ({
                     props.onChange(e.target.value);
                 }}
             />
+            <label>{props.error}</label>
         </>
     )
 }));
@@ -165,5 +167,16 @@ describe("ModalCustomizeMessage", () => {
         fireEvent.click(screen.queryByText("Reset"));
 
         expect(screen.queryByText(props.messageRuleMessage)).toBeInTheDocument();
+    });
+
+    test("should doesn't allow to sumit empty thing", async () => {
+        setup({
+            show: true,
+            messageRuleMessage: ""
+        });
+
+        fireEvent.click(screen.queryByText("Save"));
+
+        expect(screen.queryByText("You can't send a blank message.")).toBeInTheDocument();
     });
 });
